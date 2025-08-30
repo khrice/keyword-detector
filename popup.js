@@ -4,9 +4,11 @@ document.addEventListener('DOMContentLoaded', function() {
   const checkPageBtn = document.getElementById('checkPage');
   const resultDiv = document.getElementById('result');
   const keywordListDiv = document.getElementById('keywordList');
+  const lastMatchDiv = document.getElementById('lastMatch');
 
-  // Load saved keywords on popup open
+  // Load saved keywords and last match on popup open
   loadKeywords();
+  loadLastMatch();
 
   // Handle save keywords button
   saveKeywordsBtn.addEventListener('click', function() {
@@ -59,6 +61,30 @@ document.addEventListener('DOMContentLoaded', function() {
     }).catch(function(error) {
       console.error('Error loading keywords:', error);
       keywordListDiv.innerHTML = '<p style="color: red;">Error loading keywords.</p>';
+    });
+  }
+
+  // Function to load and display last match
+  function loadLastMatch() {
+    unifiedAPI.storage.local.get(['extensionData']).then(function(result) {
+      const data = result.extensionData || {};
+      if (data.lastMatch) {
+        const match = data.lastMatch;
+        const matchTime = new Date(match.timestamp).toLocaleString();
+        
+        lastMatchDiv.innerHTML = `
+          <div class="match-info">
+            <span class="match-keyword">"${match.keyword}"</span> found on
+          </div>
+          <div class="match-url">${match.url}</div>
+          <div class="match-time">${matchTime}</div>
+        `;
+      } else {
+        lastMatchDiv.innerHTML = '<p style="color: gray;">No matches yet</p>';
+      }
+    }).catch(function(error) {
+      console.error('Error loading last match:', error);
+      lastMatchDiv.innerHTML = '<p style="color: red;">Error loading match data</p>';
     });
   }
 

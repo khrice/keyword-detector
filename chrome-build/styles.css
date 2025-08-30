@@ -2,7 +2,7 @@
 
 body {
   width: 350px;
-  min-height: 400px;
+  min-height: 450px;
   margin: 0;
   padding: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -38,6 +38,37 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 15px;
+}
+
+.auto-monitor-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.notice-icon {
+  font-size: 20px;
+  opacity: 0.9;
+}
+
+.notice-text {
+  flex: 1;
+}
+
+.notice-text strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.notice-text small {
+  font-size: 11px;
+  opacity: 0.8;
 }
 
 .keyword-section {
@@ -139,6 +170,41 @@ button:active {
   margin: 0;
   font-size: 12px;
   font-weight: 500;
+}
+
+.last-match-section {
+  text-align: center;
+}
+
+.last-match-section h3 {
+  margin-bottom: 8px;
+}
+
+#lastMatch {
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  font-size: 11px;
+  min-height: 16px;
+}
+
+#lastMatch .match-info {
+  margin-bottom: 4px;
+}
+
+#lastMatch .match-keyword {
+  font-weight: 600;
+  color: #ffd700;
+}
+
+#lastMatch .match-url {
+  opacity: 0.8;
+  word-break: break-all;
+}
+
+#lastMatch .match-time {
+  font-size: 10px;
+  opacity: 0.6;
 }
 
 .footer {

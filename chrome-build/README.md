@@ -1,14 +1,16 @@
 # Chrome Extension - Keyword Monitor
 
-A Chrome browser extension that monitors web pages for specific keywords and triggers custom actions when matches are found.
+A Chrome browser extension that **automatically monitors** web pages for specific keywords and triggers custom actions when matches are found.
 
 ## Features
 
-- **Keyword Management**: Add and manage a list of keywords to monitor
-- **Page Monitoring**: Check if current page URL or title contains any saved keywords
-- **Custom Actions**: Trigger custom logic when keywords are matched
-- **Modern UI**: Beautiful gradient design with smooth animations
-- **Data Storage**: Keywords are saved locally and persist between sessions
+- **🔄 Automatic Monitoring**: Keywords are checked automatically on every page load
+- **📝 Keyword Management**: Add and manage a list of keywords to monitor
+- **🎯 Real-time Detection**: Instant notification when keywords are found
+- **⚡ Custom Actions**: Trigger custom logic when keywords are matched
+- **🎨 Modern UI**: Beautiful gradient design with smooth animations
+- **💾 Data Storage**: Keywords and match history saved locally
+- **📊 Match History**: View your last keyword match in the popup
 
 ## Installation
 
@@ -30,9 +32,13 @@ A Chrome browser extension that monitors web pages for specific keywords and tri
 
 1. **Click the extension icon** in your Chrome toolbar
 2. **Add keywords** in the text area (one per line) and click "Save Keywords"
-3. **Navigate to any webpage** you want to monitor
-4. **Click "Check Current Page"** to see if any keywords match
-5. **When a match is found**, an alert will appear and the `handleKeywordMatch()` function is called
+3. **Browse normally** - the extension automatically monitors every page you visit
+4. **When a keyword match is found**:
+   - A visual notification appears on the page
+   - Your custom action function is triggered
+   - Match details are logged in the console
+   - Match history is updated in the popup
+5. **View match history** in the popup to see your last detected match
 
 ## Customization
 
