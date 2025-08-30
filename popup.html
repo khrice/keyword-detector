@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Keyword Monitor</h1>
+    <div class="content">
+      <div class="auto-monitor-notice">
+        <div class="notice-icon">🔍</div>
+        <div class="notice-text">
+          <strong>Auto-Monitoring Active</strong>
+          <small>Keywords are checked automatically on every page load</small>
+        </div>
+      </div>
+      <div class="keyword-section">
+        <label for="keywordInput">Add Keywords (one per line):</label>
+        <textarea id="keywordInput" placeholder="Enter keywords here...&#10;Example:&#10;news&#10;shopping&#10;social"></textarea>
+        <button id="saveKeywords">Save Keywords</button>
+      </div>
+      <div class="current-keywords">
+        <h3>Current Keywords:</h3>
+        <div id="keywordList"></div>
+      </div>
+      <div class="status-section">
+        <button id="checkPage">Check Current Page</button>
+        <div id="result"></div>
+      </div>
+      <div class="last-match-section">
+        <h3>Last Match:</h3>
+        <div id="lastMatch"></div>
+      </div>
+    </div>
+    <div class="footer">
+      <small>Version 1.0.0 - Auto-Monitoring</small>
+    </div>
+  </div>
+  <script src="browser-polyfill.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

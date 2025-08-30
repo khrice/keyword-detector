@@ -1,0 +1,82 @@
+document.addEventListener('DOMContentLoaded', function() {
+  const keywordInput = document.getElementById('keywordInput');
+  const saveKeywordsBtn = document.getElementById('saveKeywords');
+  const checkPageBtn = document.getElementById('checkPage');
+  const resultDiv = document.getElementById('result');
+  const keywordListDiv = document.getElementById('keywordList');
+
+  // Load saved keywords on popup open
+  loadKeywords();
+
+  // Handle save keywords button
+  saveKeywordsBtn.addEventListener('click', function() {
+    const keywords = keywordInput.value
+      .split('\n')
+      .map(keyword => keyword.trim())
+      .filter(keyword => keyword.length > 0);
+    
+    unifiedAPI.storage.local.set({keywords: keywords}).then(function() {
+      resultDiv.innerHTML = '<p style="color: green;">Keywords saved successfully!</p>';
+      loadKeywords();
+      keywordInput.value = '';
+    }).catch(function(error) {
+      resultDiv.innerHTML = '<p style="color: red;">Error saving keywords: ' + error.message + '</p>';
+    });
+  });
+
+  // Handle check page button
+  checkPageBtn.addEventListener('click', function() {
+    unifiedAPI.tabs.query({active: true, currentWindow: true}).then(function(tabs) {
+      const activeTab = tabs[0];
+      
+      unifiedAPI.tabs.sendMessage(activeTab.id, {action: "checkKeywords"}).then(function(response) {
+        if (response && response.matched) {
+          resultDiv.innerHTML = '<p style="color: orange;">Keyword match found: ' + response.matchedKeyword + '</p>';
+          // Call the empty function when keyword is matched
+          handleKeywordMatch(response.matchedKeyword, response.pageInfo);
+        } else {
+          resultDiv.innerHTML = '<p style="color: blue;">No keyword matches found on this page.</p>';
+        }
+      }).catch(function(error) {
+        resultDiv.innerHTML = '<p style="color: red;">Error checking page: ' + error.message + '</p>';
+      });
+    }).catch(function(error) {
+      resultDiv.innerHTML = '<p style="color: red;">Could not access active tab.</p>';
+    });
+  });
+
+  // Function to load and display saved keywords
+  function loadKeywords() {
+    unifiedAPI.storage.local.get(['keywords']).then(function(result) {
+      const keywords = result.keywords || [];
+      if (keywords.length > 0) {
+        keywordListDiv.innerHTML = keywords.map(keyword => 
+          '<span class="keyword-tag">' + keyword + '</span>'
+        ).join('');
+      } else {
+        keywordListDiv.innerHTML = '<p style="color: gray;">No keywords saved yet.</p>';
+      }
+    }).catch(function(error) {
+      console.error('Error loading keywords:', error);
+      keywordListDiv.innerHTML = '<p style="color: red;">Error loading keywords.</p>';
+    });
+  }
+
+  // Empty function that gets called when a keyword match is found
+  function handleKeywordMatch(matchedKeyword, pageInfo) {
+    // This is the empty function you can implement with your custom logic
+    console.log('Keyword matched:', matchedKeyword);
+    console.log('Page info:', pageInfo);
+    alert('Keyword matched: ' + matchedKeyword);
+    
+    // TODO: Add your custom logic here
+    // Examples:
+    // - Send data to a server
+    // - Show a notification
+    // - Log the activity
+    // - Trigger other actions
+    
+    // For now, just log to console
+    console.log('Keyword match detected - implement your custom logic here');
+  }
+});
