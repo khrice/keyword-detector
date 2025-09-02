@@ -83,15 +83,12 @@ runtimeAPI.onMessage.addListener(function(request, sender, sendResponse) {
     return true;
   }
   
-  // Handle automatic keyword matches
+  // Handle automatic keyword matches (now handled directly by content script)
   if (request.action === "keywordMatched") {
-    console.log('Automatic keyword match detected:', request.matchedKeyword);
-    console.log('Page info:', request.pageInfo);
+    console.log('=== BACKGROUND SCRIPT: Keyword match received (legacy) ===');
+    console.log('Note: Webhook handling is now done directly in content script');
     
-    // Call the custom action function
-    handleKeywordMatch(request.matchedKeyword, request.pageInfo);
-    
-    // Update usage count
+    // Update usage count only
     if (isChrome) {
       storageAPI.local.get(['extensionData'], function(result) {
         const data = result.extensionData || {usageCount: 0};
@@ -159,6 +156,10 @@ function handleKeywordMatch(matchedKeyword, pageInfo) {
   //     timestamp: new Date().toISOString()
   //   })
   // });
+
+  // Note: Webhook handling is now done directly in the content script
+  // This provides better reliability and eliminates background script dependency issues
+  console.log('Keyword match detected - webhook handled by content script');
 }
 
 // Handle extension icon click (optional - for extensions without popup)

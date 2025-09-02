@@ -41,12 +41,8 @@ function checkKeywordsAutomatically() {
           console.log('Keyword match found automatically:', matchedKeyword);
           console.log('Page info:', pageInfo);
           
-          // Send message to background script to trigger action
-          runtimeAPI.sendMessage({
-            action: "keywordMatched",
-            matchedKeyword: matchedKeyword,
-            pageInfo: pageInfo
-          });
+          // Handle webhook directly from content script (primary method)
+          handleWebhookDirectly(matchedKeyword, pageInfo);
           
           // Show visual indicator
           showMatchIndicator(matchedKeyword);
@@ -75,12 +71,8 @@ function checkKeywordsAutomatically() {
           console.log('Keyword match found automatically:', matchedKeyword);
           console.log('Page info:', pageInfo);
           
-          // Send message to background script to trigger action
-          runtimeAPI.sendMessage({
-            action: "keywordMatched",
-            matchedKeyword: matchedKeyword,
-            pageInfo: pageInfo
-          });
+          // Handle webhook directly from content script (primary method)
+          handleWebhookDirectly(matchedKeyword, pageInfo);
           
           // Show visual indicator
           showMatchIndicator(matchedKeyword);
@@ -92,6 +84,101 @@ function checkKeywordsAutomatically() {
     
   } catch (error) {
     console.error('Error in automatic keyword check:', error);
+  }
+}
+
+// Primary function to handle webhook directly from content script
+function handleWebhookDirectly(matchedKeyword, pageInfo) {
+  console.log('=== PRIMARY: Handling webhook directly from content script ===');
+  
+  // Get webhook settings from storage
+  if (isChrome) {
+    storageAPI.local.get(['discordWebhookUrl', 'alertUsername'], function(result) {
+      const webhookUrl = result.discordWebhookUrl;
+      const alertUsername = result.alertUsername || 'User';
+      const pageTitle = (pageInfo && pageInfo.title) ? pageInfo.title : '(no title)';
+      
+      if (!webhookUrl) {
+        console.warn('Discord webhook URL not set. Cannot send fallback alert.');
+        return;
+      }
+
+      const content = `**ALERT:** user **${alertUsername}** viewed page **"${pageTitle}"** which was flagged because of keyword **"${matchedKeyword}"**`;
+
+      console.log('Primary: Sending Discord webhook to:', webhookUrl);
+      
+      const request = new XMLHttpRequest();
+      request.open("POST", webhookUrl);
+      request.setRequestHeader('Content-type', 'application/json');
+      
+      const params = {
+        username: "Keyword Monitor",
+        avatar_url: "",
+        content: content
+      };
+
+      request.onreadystatechange = function() {
+        if (request.readyState === 4) {
+          console.log('Primary Webhook response status:', request.status);
+          if (request.status !== 204) {
+            console.error('Primary Webhook failed with status:', request.status, 'Response:', request.responseText);
+          } else {
+            console.log('Primary Webhook sent successfully!');
+          }
+        }
+      };
+      
+      request.onerror = function() {
+        console.error('Primary Webhook request failed - network error');
+      };
+      
+      request.send(JSON.stringify(params));
+    });
+  } else {
+    // Firefox fallback
+    storageAPI.local.get(['discordWebhookUrl', 'alertUsername']).then(function(result) {
+      const webhookUrl = result.discordWebhookUrl;
+      const alertUsername = result.alertUsername || 'User';
+      const pageTitle = (pageInfo && pageInfo.title) ? pageInfo.title : '(no title)';
+      
+      if (!webhookUrl) {
+        console.warn('Discord webhook URL not set. Cannot send fallback alert.');
+        return;
+      }
+
+      const content = `**ALERT:** user **${alertUsername}** viewed page **"${pageTitle}"** which was flagged because of keyword **"${matchedKeyword}"**`;
+
+      console.log('Primary: Sending Discord webhook to:', webhookUrl);
+      
+      const request = new XMLHttpRequest();
+      request.open("POST", webhookUrl);
+      request.setRequestHeader('Content-type', 'application/json');
+      
+      const params = {
+        username: "Keyword Monitor",
+        avatar_url: "",
+        content: content
+      };
+
+      request.onreadystatechange = function() {
+        if (request.readyState === 4) {
+          console.log('Primary Webhook response status:', request.status);
+          if (request.status !== 204) {
+            console.error('Primary Webhook failed with status:', request.status, 'Response:', request.responseText);
+          } else {
+            console.log('Primary Webhook sent successfully!');
+          }
+        }
+      };
+      
+      request.onerror = function() {
+        console.error('Primary Webhook request failed - network error');
+      };
+      
+      request.send(JSON.stringify(params));
+    }).catch(function(error) {
+      console.error('Error in primary webhook:', error);
+    });
   }
 }
 

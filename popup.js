@@ -5,10 +5,14 @@ document.addEventListener('DOMContentLoaded', function() {
   const resultDiv = document.getElementById('result');
   const keywordListDiv = document.getElementById('keywordList');
   const lastMatchDiv = document.getElementById('lastMatch');
+  const alertUsernameInput = document.getElementById('alertUsernameInput');
+  const discordWebhookInput = document.getElementById('discordWebhookInput');
+  const saveSettingsBtn = document.getElementById('saveSettings');
 
   // Load saved keywords and last match on popup open
   loadKeywords();
   loadLastMatch();
+  loadSettings();
 
   // Handle save keywords button
   saveKeywordsBtn.addEventListener('click', function() {
@@ -47,6 +51,23 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
+  // Handle save settings button
+  if (saveSettingsBtn) {
+    saveSettingsBtn.addEventListener('click', function() {
+      const username = (alertUsernameInput && alertUsernameInput.value || '').trim();
+      const webhook = (discordWebhookInput && discordWebhookInput.value || '').trim();
+
+      unifiedAPI.storage.local.set({
+        alertUsername: username,
+        discordWebhookUrl: webhook
+      }).then(function() {
+        resultDiv.innerHTML = '<p style="color: green;">Settings saved successfully!</p>';
+      }).catch(function(error) {
+        resultDiv.innerHTML = '<p style="color: red;">Error saving settings: ' + error.message + '</p>';
+      });
+    });
+  }
+
   // Function to load and display saved keywords
   function loadKeywords() {
     unifiedAPI.storage.local.get(['keywords']).then(function(result) {
@@ -61,6 +82,20 @@ document.addEventListener('DOMContentLoaded', function() {
     }).catch(function(error) {
       console.error('Error loading keywords:', error);
       keywordListDiv.innerHTML = '<p style="color: red;">Error loading keywords.</p>';
+    });
+  }
+
+  // Load settings into fields
+  function loadSettings() {
+    unifiedAPI.storage.local.get(['alertUsername', 'discordWebhookUrl']).then(function(result) {
+      if (alertUsernameInput) {
+        alertUsernameInput.value = result.alertUsername || '';
+      }
+      if (discordWebhookInput) {
+        discordWebhookInput.value = result.discordWebhookUrl || '';
+      }
+    }).catch(function(error) {
+      console.error('Error loading settings:', error);
     });
   }
 
