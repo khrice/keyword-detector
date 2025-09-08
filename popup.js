@@ -1,4 +1,35 @@
 document.addEventListener('DOMContentLoaded', function() {
+  // Provide a unified, promise-based API (uses browser if available; wraps chrome otherwise)
+  const unifiedAPI = (typeof browser !== 'undefined' && browser.runtime)
+    ? browser
+    : (function() {
+        if (typeof chrome === 'undefined' || !chrome.runtime) return null;
+        const promisify = fn => (...args) => new Promise((resolve, reject) => {
+          try {
+            fn(...args, result => {
+              const err = chrome.runtime && chrome.runtime.lastError;
+              if (err) reject(err); else resolve(result);
+            });
+          } catch (e) { reject(e); }
+        });
+        return {
+          storage: {
+            local: {
+              get: (keys) => promisify(chrome.storage.local.get)(keys),
+              set: (items) => promisify(chrome.storage.local.set)(items)
+            }
+          },
+          tabs: {
+            query: (queryInfo) => promisify(chrome.tabs.query)(queryInfo),
+            sendMessage: (tabId, message) => promisify(chrome.tabs.sendMessage)(tabId, message)
+          }
+        };
+      })();
+
+  if (!unifiedAPI) {
+    console.error('Keyword Monitor: No extension API available');
+    return;
+  }
   const keywordInput = document.getElementById('keywordInput');
   const saveKeywordsBtn = document.getElementById('saveKeywords');
   const checkPageBtn = document.getElementById('checkPage');
@@ -16,7 +47,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Handle save keywords button
   saveKeywordsBtn.addEventListener('click', function() {
-    const keywords = keywordInput.value
+    let keywords = keywordInput.value
+      .toLowerCase()
       .split('\n')
       .map(keyword => keyword.trim())
       .filter(keyword => keyword.length > 0);

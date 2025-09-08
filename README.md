@@ -1,6 +1,6 @@
-# Universal Browser Extension
+# Universal Browser Extension v1.1
 
-A browser extension that works with Chrome, Firefox, and Microsoft Edge, monitoring web pages for specific keywords and triggering custom actions when matches are found.
+A browser extension that works with Chrome, Firefox, and Microsoft Edge, monitoring web pages for specific keywords and triggering a Discord message when matches are found.
 
 ## Features
 
@@ -8,14 +8,14 @@ A browser extension that works with Chrome, Firefox, and Microsoft Edge, monitor
 - **Keyword Management**: Add and manage a list of keywords to monitor
 - **Auto-Monitoring**: Automatically checks every page for keyword matches
 - **Discord Integration**: Send real-time alerts to Discord channels via webhooks
-- **Custom Actions**: Trigger custom logic when keywords are matched
+- **Discord Alerts**: Trigger Discord alerts via a webhook when keywords are matched
 - **Modern UI**: Beautiful gradient design with smooth animations
 - **Data Storage**: Keywords and settings are saved locally and persist between sessions
 - **Reliable Architecture**: Direct webhook handling for maximum reliability
 
 ## Installation Instructions
 
-Download the `keyword-detector-extension.zip` file and unpack it in a location of your choice. Then follow the steps below for your preferred browser:
+Download the `keyword-detector-[version-numer].zip` file and unpack it in a location of your choice. Then follow the steps below for your preferred browser:
 
 ### For Chrome and Microsoft Edge
 
@@ -87,9 +87,9 @@ Setup steps:
 5. Click "Save Settings".
 
 What gets sent:
-- Message format: `**ALERT:** user **{username}** viewed page **"{page title}"** which was flagged because of keyword **"{matched keyword}"**`
+- Message format: `**ALERT:** user **{username}** viewed page **"{page title}"** which was flagged because of keyword **"{matched keyword}"** in {title/URL}`
 - If the page title is unavailable, the placeholder `(no title)` is used.
-- Username: "Keyword Monitor" (customizable in settings)
+- Username: "anonymous user" (customizable in settings)
 
 Architecture:
 - **Direct Webhook Handling**: Alerts are sent directly from the content script for maximum reliability

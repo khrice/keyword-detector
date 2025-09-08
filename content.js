@@ -22,61 +22,13 @@ function checkKeywordsAutomatically() {
     if (isChrome) {
       storageAPI.local.get(['keywords'], function(result) {
         const keywords = result.keywords || [];
-        let matchedKeyword = null;
-        
-        // Check if any keyword matches the title or URL
-        for (let keyword of keywords) {
-          const lowerKeyword = keyword.toLowerCase();
-          const lowerTitle = pageInfo.title.toLowerCase();
-          const lowerUrl = pageInfo.url.toLowerCase();
-          
-          if (lowerTitle.includes(lowerKeyword) || lowerUrl.includes(lowerKeyword)) {
-            matchedKeyword = keyword;
-            break;
-          }
-        }
-        
-        // If match found, trigger the action
-        if (matchedKeyword) {
-          console.log('Keyword match found automatically:', matchedKeyword);
-          console.log('Page info:', pageInfo);
-          
-          // Handle webhook directly from content script (primary method)
-          handleWebhookDirectly(matchedKeyword, pageInfo);
-          
-          // Show visual indicator
-          showMatchIndicator(matchedKeyword);
-        }
+        handleKeywordSearch(keywords, pageInfo);
       });
     } else {
       // Firefox uses Promise-based API
       storageAPI.local.get(['keywords']).then(function(result) {
         const keywords = result.keywords || [];
-        let matchedKeyword = null;
-        
-        // Check if any keyword matches the title or URL
-        for (let keyword of keywords) {
-          const lowerKeyword = keyword.toLowerCase();
-          const lowerTitle = pageInfo.title.toLowerCase();
-          const lowerUrl = pageInfo.url.toLowerCase();
-          
-          if (lowerTitle.includes(lowerKeyword) || lowerUrl.includes(lowerKeyword)) {
-            matchedKeyword = keyword;
-            break;
-          }
-        }
-        
-        // If match found, trigger the action
-        if (matchedKeyword) {
-          console.log('Keyword match found automatically:', matchedKeyword);
-          console.log('Page info:', pageInfo);
-          
-          // Handle webhook directly from content script (primary method)
-          handleWebhookDirectly(matchedKeyword, pageInfo);
-          
-          // Show visual indicator
-          showMatchIndicator(matchedKeyword);
-        }
+        handleKeywordSearch(keywords, pageInfo);
       }).catch(function(error) {
         console.error('Error checking keywords:', error);
       });
@@ -87,23 +39,79 @@ function checkKeywordsAutomatically() {
   }
 }
 
+function handleKeywordSearch(keywords, pageInfo) {
+
+  let matchedKeyword = null;
+  let inUrl;
+  const lowerTitle = pageInfo.title.toLowerCase();
+  const lowerUrl = pageInfo.url.toLowerCase();
+
+  // Check if any keyword matches the title or URL
+  for (let keyword of keywords) {   
+    // keyword is already saved in lowercase
+    const kwHasSpecialChars = /[^a-zA-Z0-9]+/.test(keyword);
+
+    if (!kwHasSpecialChars) { // whole-word search
+      const splitTitle = lowerTitle.split(/[^a-zA-Z0-9]+/);
+      for (let word of splitTitle) {
+        if (word === keyword) {
+          matchedKeyword = keyword;
+          inUrl = false;
+          break;
+        }
+      }
+      if (!matchedKeyword) {
+        const splitUrl = lowerUrl.split(/[^a-zA-Z0-9]+/);
+        for (let word of splitUrl) {
+          if (word === keyword) {
+            matchedKeyword = keyword;
+            inUrl = true;
+            break;
+          }
+        }
+      }
+    } else { // substring search
+      if (lowerTitle.includes(keyword)) {
+        matchedKeyword = keyword;
+        inUrl = false;
+        break;
+      } else if (lowerUrl.includes(keyword)) {
+        matchedKeyword = keyword;
+        inUrl = true;
+        break;
+      }
+    }
+  }
+  
+  // If match found, trigger the action
+  if (matchedKeyword) {
+    console.log('[Keyword Monitor] Match:', matchedKeyword, 'Location:', inUrl ? 'URL' : 'Title');
+    // Handle webhook directly from content script (primary method)
+    handleWebhookDirectly(matchedKeyword, pageInfo, inUrl);
+    // Show visual indicator
+    showMatchIndicator(matchedKeyword, inUrl);
+  }
+  
+}
+
 // Primary function to handle webhook directly from content script
-function handleWebhookDirectly(matchedKeyword, pageInfo) {
+function handleWebhookDirectly(matchedKeyword, pageInfo, inUrl) {
   console.log('=== PRIMARY: Handling webhook directly from content script ===');
   
   // Get webhook settings from storage
   if (isChrome) {
     storageAPI.local.get(['discordWebhookUrl', 'alertUsername'], function(result) {
       const webhookUrl = result.discordWebhookUrl;
-      const alertUsername = result.alertUsername || 'User';
+      const alertUsername = result.alertUsername || 'anonymous user';
       const pageTitle = (pageInfo && pageInfo.title) ? pageInfo.title : '(no title)';
       
       if (!webhookUrl) {
-        console.warn('Discord webhook URL not set. Cannot send fallback alert.');
+        console.warn('Discord webhook URL not set. Cannot send alert.');
         return;
       }
 
-      const content = `**ALERT:** user **${alertUsername}** viewed page **"${pageTitle}"** which was flagged because of keyword **"${matchedKeyword}"**`;
+      const urlMessage = inUrl ? ` in URL` : ` in title`;
+      const content = `**ALERT:** user **${alertUsername}** viewed page **"${pageTitle}"** which was flagged because of keyword **"${matchedKeyword}"**` + urlMessage;
 
       console.log('Primary: Sending Discord webhook to:', webhookUrl);
       
@@ -138,15 +146,16 @@ function handleWebhookDirectly(matchedKeyword, pageInfo) {
     // Firefox fallback
     storageAPI.local.get(['discordWebhookUrl', 'alertUsername']).then(function(result) {
       const webhookUrl = result.discordWebhookUrl;
-      const alertUsername = result.alertUsername || 'User';
+      const alertUsername = result.alertUsername || 'anonymous user';
       const pageTitle = (pageInfo && pageInfo.title) ? pageInfo.title : '(no title)';
       
       if (!webhookUrl) {
-        console.warn('Discord webhook URL not set. Cannot send fallback alert.');
+        console.warn('Discord webhook URL not set. Cannot send alert.');
         return;
       }
 
-      const content = `**ALERT:** user **${alertUsername}** viewed page **"${pageTitle}"** which was flagged because of keyword **"${matchedKeyword}"**`;
+      const urlMessage = inUrl ? ` in URL` : ` in title`;
+      const content = `**ALERT:** user **${alertUsername}** viewed page **"${pageTitle}"** which was flagged because of keyword **"${matchedKeyword}"**` + urlMessage;
 
       console.log('Primary: Sending Discord webhook to:', webhookUrl);
       
@@ -183,7 +192,7 @@ function handleWebhookDirectly(matchedKeyword, pageInfo) {
 }
 
 // Function to show visual indicator when keyword is matched
-function showMatchIndicator(matchedKeyword) {
+function showMatchIndicator(matchedKeyword, inUrl) {
   // Remove any existing indicator
   const existingIndicator = document.getElementById('keyword-monitor-indicator');
   if (existingIndicator) {
@@ -211,12 +220,13 @@ function showMatchIndicator(matchedKeyword) {
     word-wrap: break-word;
   `;
   
+  const urlMessage = inUrl ? ` in URL` : ` in title`;
   indicator.innerHTML = `
     <div style="display: flex; align-items: center; gap: 10px;">
       <div style="font-size: 18px;">🔍</div>
       <div>
         <div style="font-weight: 600; margin-bottom: 5px;">Keyword Match Found!</div>
-        <div style="font-size: 12px; opacity: 0.9;">"${matchedKeyword}" detected on this page</div>
+        <div style="font-size: 12px; opacity: 0.9;">"${matchedKeyword}" detected "${urlMessage}"</div>
       </div>
     </div>
   `;
